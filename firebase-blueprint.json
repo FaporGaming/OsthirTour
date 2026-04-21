@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and wallet information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "walletBalance": { "type": "number", "description": "Current balance in BDT" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "walletBalance", "role"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Esports match details",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["PAID_SCRIM", "CLASSIC", "CLASH_SQUAD", "LONE_WOLF", "1VS1", "HEADSHOT"] },
+        "entryFee": { "type": "number" },
+        "prizePool": { "type": "number" },
+        "rules": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "roomId": { "type": "string" },
+        "roomPassword": { "type": "string" },
+        "status": { "type": "string", "enum": ["upcoming", "ongoing", "completed", "cancelled"] },
+        "maxPlayers": { "type": "number" },
+        "currentPlayers": { "type": "number" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["title", "category", "entryFee", "prizePool", "startTime", "status", "maxPlayers"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Global or user-specific notification",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "success", "warning", "match_added"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "isGlobal": { "type": "boolean" }
+      },
+      "required": ["title", "message", "type", "timestamp"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "User registration for a specific match",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "status": { "type": "string", "enum": ["registered", "cancelled"] },
+        "registeredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "userId", "status", "registeredAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Wallet transaction (deposit, withdrawal, entry fee, winning)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal", "entry_fee", "winning"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "rejected"] },
+        "method": { "type": "string", "enum": ["bkash", "nagad", "rocket"] },
+        "transactionId": { "type": "string", "description": "External transaction ID from provider" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "type", "status", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/matches/{matchId}": {
+      "schema": "Match",
+      "description": "Match listings"
+    },
+    "/registrations/{regId}": {
+      "schema": "Registration",
+      "description": "Match registrations"
+    },
+    "/transactions/{transId}": {
+      "schema": "Transaction",
+      "description": "Wallet transactions"
+    },
+    "/notifications/{notifId}": {
+      "schema": "Notification",
+      "description": "Global notifications"
+    }
+  }
+}
